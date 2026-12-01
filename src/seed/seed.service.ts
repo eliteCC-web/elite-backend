@@ -28,7 +28,10 @@ export class SeedService implements OnModuleInit {
     await this.createPermissions();
     await this.createRoles();
     await this.createAdminUser();
-    await this.createBulkUsers();
+    // Usuarios de demostración: solo si se piden de forma explícita y nunca en producción.
+    if (process.env.SEED_DEMO_USERS === 'true' && process.env.NODE_ENV !== 'production') {
+      await this.createBulkUsers();
+    }
   }
 
   private async createPermissions() {
@@ -127,7 +130,14 @@ export class SeedService implements OnModuleInit {
   }
 
   private async createAdminUser() {
-    const adminEmail = 'admin@elitecc.com';
+    // El administrador inicial se define por variables de entorno; sin ellas no se crea ninguno.
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminEmail || !adminPassword) return;
+    if (adminPassword.length < 12) {
+      this.logger.error('ADMIN_PASSWORD debe tener al menos 12 caracteres. No se creó el administrador.');
+      return;
+    }
     
     const existingAdmin = await this.userRepository.findOne({
       where: { email: adminEmail }
@@ -148,7 +158,7 @@ export class SeedService implements OnModuleInit {
         firstName: 'Admin',
         lastName: 'User',
         email: adminEmail,
-        password: await bcrypt.hash('Admin123', 10),
+        password: await bcrypt.hash(adminPassword, 12),
         phone: '1234567890',
         roles: [adminRole],
         emailVerified: true,
@@ -199,7 +209,7 @@ export class SeedService implements OnModuleInit {
           firstName: this.getFirstName(userType, i),
           lastName: this.getLastName(userType, i),
           email: email,
-          password: await bcrypt.hash('Elite123', 10),
+          password: await bcrypt.hash(process.env.SEED_DEMO_PASSWORD || require('crypto').randomBytes(18).toString('base64url'), 10),
           phone: this.generatePhone(i),
           roles: [role],
           emailVerified: true,

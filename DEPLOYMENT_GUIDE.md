@@ -70,10 +70,6 @@ Una vez desplegado, el sistema:
 2. **Ejecutará la seed automática** que creará:
    - Permisos del sistema
    - Roles (ADMIN, COLABORADOR, CLIENTE_INTERNO, CLIENTE_EXTERNO)
-   - Usuario admin: `admin@elitecc.com` / `Admin123`
-   - 75 colaboradores: `colaborador1@elitecc.com` / `Elite123`
-   - 75 clientes internos: `cliente.interno1@elitecc.com` / `Elite123`
-   - 25 clientes externos: `cliente.externo1@elitecc.com` / `Elite123`
 
 ### 4. Probar Sistema
 
@@ -82,19 +78,15 @@ Una vez desplegado, el sistema:
 ```bash
 # Admin
 Email: admin@elitecc.com
-Password: Admin123
 
 # Cliente Externo (usuario normal)
 Email: cliente.externo1@elitecc.com
-Password: Elite123
 
 # Colaborador
 Email: colaborador1@elitecc.com
-Password: Elite123
 
 # Cliente Interno
 Email: cliente.interno1@elitecc.com
-Password: Elite123
 ```
 
 #### Endpoints de Prueba
@@ -144,7 +136,6 @@ En Railway Dashboard, verificar que:
 
 ### 2. Probar Login
 
-1. Intentar login con `cliente.externo1@elitecc.com` / `Elite123`
 2. Verificar que el perfil se carga correctamente
 3. Confirmar que el rol es `CLIENTE_EXTERNO`
 

@@ -24,7 +24,6 @@ export class StoreController {
   @Post()
   @Roles('ADMIN')
   create(@Body() createStoreDto: CreateStoreDto): Promise<Store> {
-    console.log('BODY RECEIVED', createStoreDto);
     console.log(createStoreDto.description)
     return this.storeService.create(createStoreDto);
   }

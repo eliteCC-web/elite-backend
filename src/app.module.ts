@@ -32,8 +32,9 @@ import { EmailVerificationModule } from './email-verification/email-verification
         type: 'postgres',
         url: configService.get<string>('DATABASE_URL'),
         autoLoadEntities: true,
-        synchronize: true, // En producción, cámbialo a false
-        logging: true,
+        // El esquema solo se sincroniza si se pide de forma explícita (primer arranque o cambio de entidades).
+        synchronize: configService.get<string>('DB_SYNCHRONIZE') === 'true',
+        logging: ['error', 'warn'],
       }),
     }),
     

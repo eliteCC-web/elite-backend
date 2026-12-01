@@ -20,7 +20,6 @@ export class ScheduleController {
   @Roles('ADMIN')
   create(@Body() createScheduleDto: CreateScheduleDto) {
     console.log('🎯 [ScheduleController] POST /schedule endpoint called!');
-    console.log('📋 [ScheduleController] Request body:', createScheduleDto);
     console.log('👤 [ScheduleController] User ID:', createScheduleDto.userId);
     console.log('📅 [ScheduleController] Date:', createScheduleDto.date);
     console.log('⏰ [ScheduleController] Time:', createScheduleDto.startTime, '-', createScheduleDto.endTime);
@@ -40,7 +39,6 @@ export class ScheduleController {
   @Roles('ADMIN')
   bulkEquitativeAssign(@Body() assignDto: BulkEquitativeAssignDto, @Request() req) {
     console.log('🎯 [ScheduleController] POST /schedule/bulk-equitative-assign endpoint called!');
-    console.log('📋 [ScheduleController] Request body:', assignDto);
     console.log('👥 [ScheduleController] User IDs:', assignDto.userIds);
     console.log('📅 [ScheduleController] Date range:', assignDto.startDate, 'to', assignDto.endDate);
     console.log('⏰ [ScheduleController] Time range:', assignDto.startTime, '-', assignDto.endTime);
