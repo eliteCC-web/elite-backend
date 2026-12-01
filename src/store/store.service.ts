@@ -27,7 +27,8 @@ export class StoreService {
         throw new BadRequestException(`Store with number ${createStoreDto.storeNumber} already exists`);
       }
 
-      const store = this.storeRepository.create(createStoreDto);
+      // La columna phone no admite nulos.
+      const store = this.storeRepository.create({ ...createStoreDto, phone: createStoreDto.phone ?? '' });
       return await this.storeRepository.save(store);
     } catch (error) {
       this.handleDBExceptions(error);

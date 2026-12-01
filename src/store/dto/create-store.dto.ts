@@ -1,5 +1,5 @@
 // create-store.dto.ts
-import { IsNotEmpty, IsString, IsOptional, IsArray, IsBoolean, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsArray, IsBoolean, IsNumber, MaxLength } from 'class-validator';
 
 export class CreateStoreDto {
   @IsString()
@@ -10,9 +10,25 @@ export class CreateStoreDto {
   @IsNotEmpty()
   name: string;
 
+  // Opcional: varios locales aún no tienen teléfono registrado.
   @IsString()
-  @IsNotEmpty()
-  phone: string;
+  @IsOptional()
+  @MaxLength(40)
+  phone?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(60)
+  category?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(20)
+  floor?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
 
   @IsString()
   @IsOptional()
