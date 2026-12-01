@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Req, ForbiddenException } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -25,32 +25,44 @@ export class UserController {
     return this.userService.findOne(userId);
   }
 
+  /** Un usuario solo puede ver o editar su propia cuenta; el administrador, cualquiera. */
+  private esAdmin(req: RequestWithUser) {
+    return (req.user?.roles ?? []).some((r: { name: string }) => r.name === 'ADMIN');
+  }
+  private exigirPropioOAdmin(req: RequestWithUser, id: number) {
+    if (!this.esAdmin(req) && req.user?.id !== id) {
+      throw new ForbiddenException('You do not have permission to access this resource');
+    }
+  }
+
   @Post()
-  @Roles('ADMIN', 'COLABORADOR', 'CLIENTE_INTERNO', 'CLIENTE_EXTERNO')
+  @Roles('ADMIN')
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
 
   @Get()
-  @Roles('ADMIN', 'COLABORADOR', 'CLIENTE_INTERNO', 'CLIENTE_EXTERNO')
+  @Roles('ADMIN')
   findAll() {
     return this.userService.findAll();
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'COLABORADOR', 'CLIENTE_INTERNO', 'CLIENTE_EXTERNO')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id') id: string, @Req() req: RequestWithUser) {
+    this.exigirPropioOAdmin(req, +id);
     return this.userService.findOne(+id);
   }
 
   @Put(':id')
-  @Roles('ADMIN', 'COLABORADOR', 'CLIENTE_INTERNO', 'CLIENTE_EXTERNO')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto, @Req() req: RequestWithUser) {
+    this.exigirPropioOAdmin(req, +id);
+    // Solo el administrador cambia roles.
+    if (!this.esAdmin(req)) delete (updateUserDto as { roleIds?: number[] }).roleIds;
     return this.userService.update(+id, updateUserDto);
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'COLABORADOR', 'CLIENTE_INTERNO', 'CLIENTE_EXTERNO')
+  @Roles('ADMIN')
   remove(@Param('id') id: string) {
     return this.userService.remove(+id);
   }

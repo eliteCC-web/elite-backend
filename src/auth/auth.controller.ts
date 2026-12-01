@@ -1,12 +1,15 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, Param } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, Param, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { RegisterInternalDto } from './dto/register-internal.dto';
 import { BulkCreateUsersDto } from './dto/bulk-create-users.dto';
 import { Public } from './decorators/public.decorator';
+import { Roles } from './decorators/roles.decorator';
+import { RolesGuard } from './guards/roles.guard';
 
 @Controller('auth')
+@UseGuards(RolesGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -31,14 +34,14 @@ export class AuthController {
     return this.authService.registerInternal(registerInternalDto);
   }
 
-  @Public()
+  @Roles('ADMIN')
   @Post('bulk-create')
   @HttpCode(HttpStatus.CREATED)
   async bulkCreateUsers(@Body() bulkCreateDto: BulkCreateUsersDto) {
     return this.authService.bulkCreateUsers(bulkCreateDto.users);
   }
 
-  @Public()
+  @Roles('ADMIN')
   @Post('change-password/:id')
   @HttpCode(HttpStatus.OK)
   async changePassword(
@@ -48,31 +51,35 @@ export class AuthController {
     return this.authService.changePassword(+id, password);
   }
 
-  @Public()
+  @Roles('ADMIN')
   @Post('test-email')
   @HttpCode(HttpStatus.OK)
   async testEmail(@Body() body: { email: string; name: string }) {
     return this.authService.testEmailConfiguration(body.email, body.name);
   }
 
+  @Roles('ADMIN')
   @Post('pending-registrations')
   @HttpCode(HttpStatus.OK)
   async getPendingRegistrations() {
     return this.authService.getPendingRegistrations();
   }
 
+  @Roles('ADMIN')
   @Post('registration-history')
   @HttpCode(HttpStatus.OK)
   async getRegistrationHistory() {
     return this.authService.getRegistrationHistory();
   }
 
+  @Roles('ADMIN')
   @Post('approve-registration/:id')
   @HttpCode(HttpStatus.OK)
   async approveRegistration(@Param('id') id: string) {
     return this.authService.approveRegistration(+id);
   }
 
+  @Roles('ADMIN')
   @Post('reject-registration/:id')
   @HttpCode(HttpStatus.OK)
   async rejectRegistration(@Param('id') id: string, @Body() body: { reason: string }) {

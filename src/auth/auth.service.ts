@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException, forwardRef, Inject, ConflictException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException, forwardRef, Inject, ConflictException, Logger, ForbiddenException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -120,14 +120,11 @@ export class AuthService {
       }
 
       // Si no se especifican roles, asignar el rol CLIENTE_EXTERNO por defecto
+      // El registro público siempre crea un CLIENTE_EXTERNO: los roles enviados por el cliente se ignoran.
       let userRoles: Role[] = [];
-      if (roleIds && roleIds.length > 0) {
-        userRoles = await this.roleRepository.findByIds(roleIds);
-      } else {
-        const clienteExternoRole = await this.roleRepository.findOne({ where: { name: 'CLIENTE_EXTERNO' } });
-        if (clienteExternoRole) {
-          userRoles = [clienteExternoRole];
-        }
+      const clienteExternoRole = await this.roleRepository.findOne({ where: { name: 'CLIENTE_EXTERNO' } });
+      if (clienteExternoRole) {
+        userRoles = [clienteExternoRole];
       }
 
       // Crear el usuario
@@ -414,6 +411,11 @@ export class AuthService {
 
       if (existingUser) {
         throw new ConflictException('User with this email already exists');
+      }
+
+      // El registro interno nunca puede pedir el rol de administrador.
+      if (String(userData.roleType) === 'ADMIN') {
+        throw new ForbiddenException('No es posible registrarse con ese rol.');
       }
 
       // Buscar el rol correspondiente

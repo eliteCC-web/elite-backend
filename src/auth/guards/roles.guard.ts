@@ -19,18 +19,12 @@ export class RolesGuard implements CanActivate {
     const { user } = context.switchToHttp().getRequest();
 
     if (!user || !user.roles) {
-      console.error('User roles not defined or invalid.');
       return false;
     }
 
-    // Extraer solo los nombres de los roles para una mejor depuración
-    const userRoleNames = user.roles.map(role => role.name);
-    console.log('Roles del usuario:', userRoleNames);
-    console.log('Roles requeridos:', requiredRoles);
 
     // Verificar si al menos uno de los nombres de rol del usuario está en los roles requeridos
     const hasPermission = user.roles.some(userRole => requiredRoles.includes(userRole.name));
-    console.log('¿Usuario tiene permiso?', hasPermission);
 
     if (!hasPermission) {
       throw new ForbiddenException('You do not have permission to access this resource');
